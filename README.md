@@ -1,119 +1,174 @@
-# MQI-Predictor
-# MQI Predictor
+# MQI Predictor (Material Quality Index Predictor)
 
-MQI Predictor is a machine learning project designed to predict the **Manufacturing Quality Index (MQI)** based on various production and process parameters. The goal of this project is to analyze manufacturing data and build a predictive model that can estimate product quality using historical data.
+## Overview
 
-By applying regression techniques and proper data preprocessing, the model learns relationships between input features and the resulting quality index, helping improve quality monitoring and decision-making in manufacturing environments.
+The **MQI Predictor** is a machine learning project that estimates the **Material Quality Index (MQI)** of a material using only its **chemical composition (formula)** and **crystal structure**.
+
+MQI is a composite score derived from important mechanical, electronic, and thermal properties such as bulk modulus, shear modulus, density, band gap, melting point, and formation energy.
+
+The goal of this project is to **predict MQI for new materials without requiring expensive experimental measurements or simulations.**
 
 ---
 
-## Features
+## Problem Statement
 
-* Predicts **Manufacturing Quality Index (MQI)** using machine learning
-* Data preprocessing and feature engineering
-* Train-test dataset splitting
-* Model training using regression algorithms
-* Model evaluation using **R² score**
-* Reproducible results using controlled random states
-* Clean and modular Python code
+Experimental measurement or computational simulation of material properties can be expensive and time-consuming.
+
+This project aims to build a **machine learning model that predicts MQI from minimal information**, specifically:
+
+* Material **chemical formula**
+* **Crystal system**
+
+This allows quick estimation of material quality during early-stage material discovery.
+
+---
+
+## Dataset
+
+The model is trained using a dataset containing **5500 materials** with the following properties:
+
+* `formula`
+* `crystal_system`
+* `spacegroup_number`
+* `n_elements`
+* `energy_above_hull_eV`
+* `is_metal`
+* `volume_A3`
+* `nsites`
+* various physical properties used to compute MQI
+
+Target variable:
+
+* **MQI (Material Quality Index)**
+
+---
+
+## Feature Engineering
+
+Several derived features were created from the dataset:
+
+* Packing density
+* Volume per atom
+* Stability index
+* Symmetry score
+* Element composition features extracted from the chemical formula
+
+These features help approximate underlying mechanical and thermal properties of materials.
+
+---
+
+## Machine Learning Model
+
+The project uses:
+
+* **Random Forest Regressor**
+
+Steps in the pipeline:
+
+1. Parse chemical formulas into element features
+2. Encode crystal systems
+3. Generate additional structural features
+4. Train regression model
+5. Predict MQI for new materials
+
+---
+
+## Model Performance
+
+After removing data leakage and training on composition-based features:
+
+```
+R² Score ≈ 0.17
+```
+
+While the score is modest, it is expected because the model predicts complex material properties using only composition and structure.
+
+---
+
+## Example Prediction
+
+Input:
+
+```
+Formula: Fe2O3
+Crystal System: Trigonal
+```
+
+Output:
+
+```
+Predicted MQI: 0.286
+```
+
+This represents a **moderate material quality score**, consistent with known properties of hematite.
+
+##
+
+---
+
+## Usage
+
+Run the notebook or script:
+
+```
+python mqi_predictor.py
+```
+
+The program will prompt for:
+
+```
+Formula of Material
+Crystal Structure
+```
+
+Example:
+
+```
+Formula of Material: Fe2O3
+Crystal Structure: trigonal
+```
+
+Output:
+
+```
+Predicted MQI: 0.286
+```
 
 ---
 
 ## Technologies Used
 
 * Python
-* Scikit-learn
 * Pandas
 * NumPy
-* Matplotlib
+* Scikit-learn
+* Jupyter Notebook
 
 ---
 
-## Project Structure
+## Limitations
 
-```
-MQI-Predictor
-│
-├── data/
-│   └── dataset.csv
-│
-├── notebooks/
-│   └── mqi_analysis.ipynb
-│
-├── src/
-│   ├── preprocessing.py
-│   ├── model_training.py
-│   └── prediction.py
-│
-├── requirements.txt
-└── README.md
-```
-
-## Workflow
-
-1. Load Dataset
-   Import the manufacturing dataset for analysis.
-
-2. Data Preprocessing
-
-   * Handle missing values
-   * Feature selection
-   * Data scaling if necessary
-
-3. Train-Test Split
-   Split the dataset into training and testing sets.
-
-4. Model Training
-   Train regression models to learn relationships between features and MQI.
-
-5. Model Evaluation
-   Evaluate the model performance using metrics such as:
-
-   * R² Score
-   * Mean Squared Error (optional)
-
-6. Prediction
-   Use the trained model to predict MQI for new data.
-
----
-
-## 📊 Output
-
-The model predicts the **Manufacturing Quality Index (MQI)** based on input parameters and evaluates performance using the R² score.
-
-```
-Model Performance
-R² Score: 0.18
-```
+* The model uses only composition and structural information.
+* Mechanical and thermal properties are not directly available, making prediction challenging.
+* Performance can be improved with additional domain-specific features.
 
 ---
 
 ## Future Improvements
 
-* Hyperparameter tuning
-* Support for multiple regression algorithms
-* Model comparison and benchmarking
-* Deployment as a web application
-* Integration with real-time manufacturing data
+* Incorporate atomic descriptors from the periodic table
+* Use gradient boosting models (XGBoost / LightGBM)
+* Add deep learning models for materials representation
+* Improve feature engineering for composition-based descriptors
 
 ---
 
-## Contributing
+## Author
 
-Contributions are welcome. If you'd like to improve this project:
-
-1. Fork the repository
-2. Create a new branch
-3. Commit your changes
-4. Submit a pull request
+Developed as part of a **materials informatics and machine learning project** exploring AI-based material discovery.
 
 ---
 
-## 📜 License
+## License
 
 This project is open-source.
-
----
-
-⭐ If you found this project useful, consider giving it a star!
-
